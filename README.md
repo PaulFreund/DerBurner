@@ -1,4 +1,4 @@
-# DerBurner
+# DerBurner [![Implemented with Codex](https://img.shields.io/badge/Implemented%20with-Codex-6A5ACD?logo=openai&logoColor=white)](https://github.com/openai/codex)
 
 DerBurner is an Android app for “burning” emails: sign in to an IMAP or POP3 account, browse your messages, and permanently delete the ones you want gone—with a satisfying burn/ash animation as feedback.
 
