@@ -18,14 +18,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.derburner.data.AccountFormState
+import com.derburner.R
 import com.derburner.data.MailProtocol
 import com.derburner.data.MailSecurity
+import com.derburner.ui.AccountFormState
 import com.derburner.ui.WizardStep
+import com.derburner.ui.asString
 import com.derburner.ui.components.EnumDropdown
 
 @Composable
@@ -55,12 +58,12 @@ fun SetupWizardScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("Welcome to DerBurner", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.wizard_welcome_title), style = MaterialTheme.typography.headlineMedium)
             Text(
                 when (step) {
-                    WizardStep.Protocol -> "Step 1/3 — Choose protocol & security"
-                    WizardStep.Server -> "Step 2/3 — Enter server details"
-                    WizardStep.Credentials -> "Step 3/3 — Enter login"
+                    WizardStep.Protocol -> stringResource(R.string.wizard_step_protocol)
+                    WizardStep.Server -> stringResource(R.string.wizard_step_server)
+                    WizardStep.Credentials -> stringResource(R.string.wizard_step_credentials)
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -72,7 +75,7 @@ fun SetupWizardScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         EnumDropdown(
-                            label = "Protocol",
+                            label = stringResource(R.string.label_protocol),
                             value = form.protocol,
                             values = MailProtocol.values().toList(),
                             onChange = onProtocolChange,
@@ -80,7 +83,7 @@ fun SetupWizardScreen(
                             enabled = !form.isBusy,
                         )
                         EnumDropdown(
-                            label = "Security",
+                            label = stringResource(R.string.label_security),
                             value = form.security,
                             values = MailSecurity.values().toList(),
                             onChange = onSecurityChange,
@@ -89,7 +92,7 @@ fun SetupWizardScreen(
                         )
                     }
                     Text(
-                        text = "Tip: IMAP is recommended. Port is set to a sensible default for your choices.",
+                        text = stringResource(R.string.wizard_tip_imap),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -97,7 +100,7 @@ fun SetupWizardScreen(
                     OutlinedTextField(
                         value = form.host,
                         onValueChange = onHostChange,
-                        label = { Text("Host") },
+                        label = { Text(stringResource(R.string.label_host)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -106,7 +109,7 @@ fun SetupWizardScreen(
                     OutlinedTextField(
                         value = form.port,
                         onValueChange = onPortChange,
-                        label = { Text("Port") },
+                        label = { Text(stringResource(R.string.label_port)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
@@ -117,7 +120,7 @@ fun SetupWizardScreen(
                     OutlinedTextField(
                         value = form.username,
                         onValueChange = onUsernameChange,
-                        label = { Text("Username") },
+                        label = { Text(stringResource(R.string.label_username)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -126,15 +129,15 @@ fun SetupWizardScreen(
                     OutlinedTextField(
                         value = form.password,
                         onValueChange = onPasswordChange,
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.label_password)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         enabled = !form.isBusy,
                     )
-                    form.infoMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-                    form.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    form.infoMessage?.let { Text(it.asString(), color = MaterialTheme.colorScheme.primary) }
+                    form.errorMessage?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
                 }
             }
 
@@ -146,14 +149,14 @@ fun SetupWizardScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (step != WizardStep.Protocol) {
-                    Button(onClick = onBack, enabled = !form.isBusy) { Text("Back") }
+                    Button(onClick = onBack, enabled = !form.isBusy) { Text(stringResource(R.string.button_back)) }
                 }
                 Spacer(Modifier.weight(1f))
                 if (step != WizardStep.Credentials) {
-                    Button(onClick = onNext, enabled = !form.isBusy) { Text("Next") }
+                    Button(onClick = onNext, enabled = !form.isBusy) { Text(stringResource(R.string.button_next)) }
                 } else {
-                    Button(onClick = onTest, enabled = !form.isBusy) { Text("Test") }
-                    Button(onClick = onSave, enabled = !form.isBusy) { Text("Save & Continue") }
+                    Button(onClick = onTest, enabled = !form.isBusy) { Text(stringResource(R.string.button_test)) }
+                    Button(onClick = onSave, enabled = !form.isBusy) { Text(stringResource(R.string.button_save_continue)) }
                 }
             }
         }

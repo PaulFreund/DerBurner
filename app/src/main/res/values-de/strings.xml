@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name">DerBurner</string>
+
+    <!-- Top bars / navigation -->
+    <string name="action_refresh">Aktualisieren</string>
+    <string name="action_settings">Einstellungen</string>
+    <string name="title_settings">Einstellungen</string>
+    <string name="nav_back">Zurück</string>
+
+    <!-- Common labels -->
+    <string name="label_protocol">Protokoll</string>
+    <string name="label_security">Sicherheit</string>
+    <string name="label_host">Server</string>
+    <string name="label_port">Port</string>
+    <string name="label_username">Benutzername</string>
+    <string name="label_password">Passwort</string>
+
+    <!-- Buttons -->
+    <string name="button_back">Zurück</string>
+    <string name="button_next">Weiter</string>
+    <string name="button_test">Testen</string>
+    <string name="button_save">Speichern</string>
+    <string name="button_save_continue">Speichern &amp; weiter</string>
+    <string name="button_done">Fertig</string>
+    <string name="button_cancel">Abbrechen</string>
+    <string name="button_burn">Verbrennen</string>
+    <string name="button_sign_out">Abmelden</string>
+
+    <!-- Wizard -->
+    <string name="wizard_welcome_title">Willkommen bei DerBurner</string>
+    <string name="wizard_step_protocol">Schritt 1/3 — Protokoll &amp; Sicherheit wählen</string>
+    <string name="wizard_step_server">Schritt 2/3 — Serverdaten eingeben</string>
+    <string name="wizard_step_credentials">Schritt 3/3 — Anmeldedaten eingeben</string>
+    <string name="wizard_tip_imap">Tipp: IMAP wird empfohlen. Der Port wird passend zu deiner Auswahl vorbelegt.</string>
+
+    <!-- Settings -->
+    <string name="settings_mail_account">E-Mail-Konto</string>
+
+    <!-- Mailbox -->
+    <string name="mailbox_empty">Keine E-Mails gefunden.</string>
+    <string name="mail_no_subject">Kein Betreff</string>
+
+    <!-- Burn flow -->
+    <string name="burn_confirm_title">Diese E-Mail verbrennen?</string>
+    <string name="burn_confirm_warning">Diese Aktion löscht die E-Mail dauerhaft vom Server.</string>
+    <string name="burn_burning_title">Verbrennen…</string>
+    <string name="burn_burning_subtitle">Wird auf dem Server gelöscht…</string>
+    <string name="burn_ashes_title">Asche</string>
+    <string name="burn_error_title">E-Mail konnte nicht verbrannt werden</string>
+
+    <!-- ViewModel / status messages -->
+    <string name="error_fill_all_fields">Bitte alle Felder ausfüllen.</string>
+    <string name="info_connection_ok">Verbindung OK.</string>
+    <string name="error_connection_failed">Verbindung fehlgeschlagen.</string>
+    <string name="info_saved">Gespeichert.</string>
+    <string name="error_save_failed">Speichern fehlgeschlagen.</string>
+    <string name="error_mailbox_load_failed">Postfach konnte nicht geladen werden.</string>
+    <string name="error_burn_failed">E-Mail konnte nicht verbrannt werden.</string>
+</resources>

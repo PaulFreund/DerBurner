@@ -1,4 +1,7 @@
-package com.derburner.data
+package com.derburner.ui
+
+import com.derburner.data.MailProtocol
+import com.derburner.data.MailSecurity
 
 data class AccountFormState(
     val protocol: MailProtocol = MailProtocol.IMAP,
@@ -8,7 +11,6 @@ data class AccountFormState(
     val username: String = "",
     val password: String = "",
     val isBusy: Boolean = false,
-    val errorMessage: String? = null,
-    val infoMessage: String? = null,
+    val errorMessage: UiText? = null,
+    val infoMessage: UiText? = null,
 )
-

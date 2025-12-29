@@ -134,7 +134,7 @@ class AngusMailClient {
         folder: Folder,
     ): MailMessageSummary {
         val from = (from?.firstOrNull() as? InternetAddress)?.toUnicodeString() ?: "(unknown)"
-        val subject = decodeHeaderText(subject ?: "(no subject)")
+        val subject = decodeHeaderText(subject ?: "")
         val receivedAt = (receivedDate ?: sentDate)?.time
         val id: MailMessageId = when (config.protocol) {
             MailProtocol.IMAP -> {

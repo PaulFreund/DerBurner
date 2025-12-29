@@ -3,7 +3,7 @@ package com.derburner.ui
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.derburner.data.AccountFormState
+import com.derburner.R
 import com.derburner.data.AccountStore
 import com.derburner.data.MailAccountConfig
 import com.derburner.data.MailMessageSummary
@@ -110,7 +110,7 @@ class MainViewModel(
     fun testConnection() {
         val config = mutableState.value.accountForm.toConfigOrNull()
         if (config == null) {
-            mutableState.update { it.copy(accountForm = it.accountForm.copy(errorMessage = "Please fill out all fields.")) }
+            mutableState.update { it.copy(accountForm = it.accountForm.copy(errorMessage = UiText.Res(R.string.error_fill_all_fields))) }
             return
         }
 
@@ -118,9 +118,11 @@ class MainViewModel(
             mutableState.update { it.copy(accountForm = it.accountForm.copy(isBusy = true, errorMessage = null, infoMessage = null)) }
             try {
                 mailClient.testConnection(config)
-                mutableState.update { it.copy(accountForm = it.accountForm.copy(isBusy = false, infoMessage = "Connection OK.")) }
+                mutableState.update { it.copy(accountForm = it.accountForm.copy(isBusy = false, infoMessage = UiText.Res(R.string.info_connection_ok))) }
             } catch (e: Exception) {
-                mutableState.update { it.copy(accountForm = it.accountForm.copy(isBusy = false, errorMessage = e.message ?: "Connection failed.")) }
+                val message = e.message?.takeIf { it.isNotBlank() }?.let { UiText.Raw(it) }
+                    ?: UiText.Res(R.string.error_connection_failed)
+                mutableState.update { it.copy(accountForm = it.accountForm.copy(isBusy = false, errorMessage = message)) }
             }
         }
     }
@@ -128,7 +130,7 @@ class MainViewModel(
     fun saveAccountAndContinue() {
         val config = mutableState.value.accountForm.toConfigOrNull()
         if (config == null) {
-            mutableState.update { it.copy(accountForm = it.accountForm.copy(errorMessage = "Please fill out all fields.")) }
+            mutableState.update { it.copy(accountForm = it.accountForm.copy(errorMessage = UiText.Res(R.string.error_fill_all_fields))) }
             return
         }
 
@@ -142,12 +144,14 @@ class MainViewModel(
                         account = config,
                         screen = Screen.Mailbox,
                         wizardStep = WizardStep.Protocol,
-                        accountForm = it.accountForm.copy(isBusy = false, infoMessage = "Saved."),
+                        accountForm = it.accountForm.copy(isBusy = false, infoMessage = UiText.Res(R.string.info_saved)),
                     )
                 }
                 refreshMailbox()
             } catch (e: Exception) {
-                mutableState.update { it.copy(accountForm = it.accountForm.copy(isBusy = false, errorMessage = e.message ?: "Save failed.")) }
+                val message = e.message?.takeIf { it.isNotBlank() }?.let { UiText.Raw(it) }
+                    ?: UiText.Res(R.string.error_save_failed)
+                mutableState.update { it.copy(accountForm = it.accountForm.copy(isBusy = false, errorMessage = message)) }
             }
         }
     }
@@ -160,7 +164,9 @@ class MainViewModel(
                 val messages = mailClient.listMessages(config, limit = 50)
                 mutableState.update { it.copy(mailbox = it.mailbox.copy(isLoading = false, messages = messages, errorMessage = null)) }
             } catch (e: Exception) {
-                mutableState.update { it.copy(mailbox = it.mailbox.copy(isLoading = false, errorMessage = e.message ?: "Failed to load mailbox.")) }
+                val message = e.message?.takeIf { it.isNotBlank() }?.let { UiText.Raw(it) }
+                    ?: UiText.Res(R.string.error_mailbox_load_failed)
+                mutableState.update { it.copy(mailbox = it.mailbox.copy(isLoading = false, errorMessage = message)) }
             }
         }
     }
@@ -184,7 +190,7 @@ class MainViewModel(
             try {
                 mailClient.deleteMessage(config, message.id)
                 val elapsed = SystemClock.elapsedRealtime() - startedAt
-                if (elapsed < MIN_BURN_MS) delay(MIN_BURN_MS - elapsed)
+                if (elapsed < BurnAnimation.DURATION_MS) delay(BurnAnimation.DURATION_MS - elapsed)
                 mutableState.update {
                     it.copy(
                         burn = BurnUiState.Ashes(message),
@@ -192,7 +198,9 @@ class MainViewModel(
                     )
                 }
             } catch (e: Exception) {
-                mutableState.update { it.copy(burn = BurnUiState.Error(message, e.message ?: "Failed to burn email.")) }
+                val error = e.message?.takeIf { it.isNotBlank() }?.let { UiText.Raw(it) }
+                    ?: UiText.Res(R.string.error_burn_failed)
+                mutableState.update { it.copy(burn = BurnUiState.Error(message, error)) }
             }
         }
     }
@@ -258,9 +266,6 @@ class MainViewModel(
         }
     }
 
-    private companion object {
-        private const val MIN_BURN_MS = 1_200L
-    }
 }
 
 data class MainUiState(
@@ -301,7 +306,7 @@ enum class WizardStep {
 data class MailboxUiState(
     val isLoading: Boolean = false,
     val messages: List<MailMessageSummary> = emptyList(),
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
 )
 
 sealed interface BurnUiState {
@@ -309,6 +314,5 @@ sealed interface BurnUiState {
     data class Confirm(val message: MailMessageSummary) : BurnUiState
     data class Burning(val message: MailMessageSummary) : BurnUiState
     data class Ashes(val message: MailMessageSummary) : BurnUiState
-    data class Error(val message: MailMessageSummary, val errorMessage: String) : BurnUiState
+    data class Error(val message: MailMessageSummary, val errorMessage: UiText) : BurnUiState
 }
-

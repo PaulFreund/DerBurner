@@ -19,10 +19,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.derburner.R
 import com.derburner.data.MailMessageSummary
 import com.derburner.ui.MailboxUiState
+import com.derburner.ui.asString
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -51,7 +54,7 @@ fun MailboxScreen(
 
         mailbox.errorMessage?.let { message ->
             Text(
-                message,
+                message.asString(),
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -59,7 +62,7 @@ fun MailboxScreen(
 
         if (!mailbox.isLoading && mailbox.messages.isEmpty() && mailbox.errorMessage == null) {
             Text(
-                "No emails found.",
+                stringResource(R.string.mailbox_empty),
                 modifier = Modifier.padding(16.dp),
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -81,6 +84,7 @@ private fun MailRow(
     message: MailMessageSummary,
     onClick: () -> Unit,
 ) {
+    val subject = message.subject.ifBlank { stringResource(R.string.mail_no_subject) }
     Surface(
         tonalElevation = 1.dp,
         modifier = Modifier
@@ -97,7 +101,7 @@ private fun MailRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = message.subject,
+                    text = subject,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -126,4 +130,3 @@ private fun formatDate(epochMillis: Long?): String {
     val format = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     return format.format(date)
 }
-

@@ -15,13 +15,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.derburner.data.AccountFormState
+import com.derburner.R
 import com.derburner.data.MailProtocol
 import com.derburner.data.MailSecurity
+import com.derburner.ui.AccountFormState
+import com.derburner.ui.asString
 import com.derburner.ui.components.EnumDropdown
 
 @Composable
@@ -39,7 +42,7 @@ fun SettingsScreen(
     paddingValues: PaddingValues,
 ) {
     AccountForm(
-        title = "Mail account",
+        title = stringResource(R.string.settings_mail_account),
         form = form,
         onProtocolChange = onProtocolChange,
         onSecurityChange = onSecurityChange,
@@ -50,7 +53,7 @@ fun SettingsScreen(
         onTest = onTest,
         onSave = onSave,
         extraAction = {
-            TextButton(onClick = onSignOut) { Text("Sign out") }
+            TextButton(onClick = onSignOut) { Text(stringResource(R.string.button_sign_out)) }
         },
         paddingValues = paddingValues,
     )
@@ -81,7 +84,7 @@ private fun AccountForm(
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             EnumDropdown(
-                label = "Protocol",
+                label = stringResource(R.string.label_protocol),
                 value = form.protocol,
                 values = MailProtocol.values().toList(),
                 onChange = onProtocolChange,
@@ -89,7 +92,7 @@ private fun AccountForm(
                 enabled = !form.isBusy,
             )
             EnumDropdown(
-                label = "Security",
+                label = stringResource(R.string.label_security),
                 value = form.security,
                 values = MailSecurity.values().toList(),
                 onChange = onSecurityChange,
@@ -101,7 +104,7 @@ private fun AccountForm(
         OutlinedTextField(
             value = form.host,
             onValueChange = onHostChange,
-            label = { Text("Host") },
+            label = { Text(stringResource(R.string.label_host)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -111,7 +114,7 @@ private fun AccountForm(
         OutlinedTextField(
             value = form.port,
             onValueChange = onPortChange,
-            label = { Text("Port") },
+            label = { Text(stringResource(R.string.label_port)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
@@ -121,7 +124,7 @@ private fun AccountForm(
         OutlinedTextField(
             value = form.username,
             onValueChange = onUsernameChange,
-            label = { Text("Username") },
+            label = { Text(stringResource(R.string.label_username)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -131,7 +134,7 @@ private fun AccountForm(
         OutlinedTextField(
             value = form.password,
             onValueChange = onPasswordChange,
-            label = { Text("Password") },
+            label = { Text(stringResource(R.string.label_password)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
@@ -139,12 +142,12 @@ private fun AccountForm(
             enabled = !form.isBusy,
         )
 
-        form.infoMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-        form.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        form.infoMessage?.let { Text(it.asString(), color = MaterialTheme.colorScheme.primary) }
+        form.errorMessage?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = onTest, enabled = !form.isBusy) { Text("Test") }
-            Button(onClick = onSave, enabled = !form.isBusy) { Text("Save") }
+            Button(onClick = onTest, enabled = !form.isBusy) { Text(stringResource(R.string.button_test)) }
+            Button(onClick = onSave, enabled = !form.isBusy) { Text(stringResource(R.string.button_save)) }
             Spacer(Modifier.weight(1f))
             extraAction?.invoke()
         }
