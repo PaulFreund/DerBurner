@@ -41,7 +41,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -229,6 +231,12 @@ private fun BurningScreen(
         animationSpec = infiniteRepeatable(tween(1300, easing = LinearEasing), RepeatMode.Restart),
         label = "sparkTime",
     )
+    val flameTime by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),
+        label = "flameTime",
+    )
 
     Column(
         modifier = Modifier
@@ -258,6 +266,7 @@ private fun BurningScreen(
             progress = burnProgress.value,
             flicker = flicker,
             sparkTime = sparkTime,
+            flameTime = flameTime,
             seed = message.id.hashCode(),
             modifier = Modifier.size(280.dp),
         )
@@ -282,22 +291,49 @@ private fun BurningVisual(
     progress: Float,
     flicker: Float,
     sparkTime: Float,
+    flameTime: Float,
     seed: Int,
     modifier: Modifier = Modifier,
 ) {
-    val emberAlpha = (1f - progress * 0.9f).coerceIn(0f, 1f)
-    val mailAlpha = (1f - progress * 1.15f).coerceIn(0f, 1f)
-    val ashAlpha = ((progress - 0.55f) / 0.45f).coerceIn(0f, 1f)
+    val endFade = if (progress < 0.8f) 1f else ((1f - progress) / 0.2f).coerceIn(0f, 1f)
+    val rampIn = (progress / 0.12f).coerceIn(0f, 1f)
+    val emberAlpha = (0.55f + 0.45f * rampIn) * endFade
+    val mailAlpha = (1f - progress * 1.10f).coerceIn(0f, 1f)
+    val ashAlpha = ((progress - 0.78f) / 0.22f).coerceIn(0f, 1f)
 
     val sparks = remember(seed) {
         val random = Random(seed)
-        List(24) {
+        List(44) {
             Spark(
-                x = (random.nextFloat() * 0.8f) - 0.4f,
+                x = (random.nextFloat() * 1.05f) - 0.525f,
                 phase = random.nextFloat(),
-                size = (random.nextFloat() * 1.6f) + 0.6f,
+                size = (random.nextFloat() * 2.4f) + 0.8f,
             )
         }
+    }
+    val flames = remember(seed) {
+        val random = Random(seed * 31 + 7)
+        val back = List(9) {
+            Flame(
+                x = (random.nextFloat() * 1.25f) - 0.625f,
+                phase = random.nextFloat(),
+                width = (random.nextFloat() * 0.55f) + 0.85f,
+                height = (random.nextFloat() * 0.45f) + 0.95f,
+                speed = (random.nextFloat() * 0.9f) + 0.9f,
+                isFront = false,
+            )
+        }
+        val front = List(7) {
+            Flame(
+                x = (random.nextFloat() * 1.1f) - 0.55f,
+                phase = random.nextFloat(),
+                width = (random.nextFloat() * 0.50f) + 0.70f,
+                height = (random.nextFloat() * 0.40f) + 0.70f,
+                speed = (random.nextFloat() * 1.1f) + 1.0f,
+                isFront = true,
+            )
+        }
+        back + front
     }
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -305,29 +341,48 @@ private fun BurningVisual(
             val w = size.width
             val h = size.height
             val center = Offset(w / 2f, h * 0.55f)
+            val baseY = h * 0.86f
+            val min = size.minDimension
+
+            val wind = sin((flameTime + 0.1f) * 2f * PI).toFloat()
 
             // Subtle glow at the bottom.
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(BurnOrange.copy(alpha = 0.25f * emberAlpha), Color.Transparent),
-                    center = Offset(w / 2f, h * 0.72f),
-                    radius = w * 0.55f,
+                    colors = listOf(
+                        BurnOrange.copy(alpha = 0.40f * emberAlpha),
+                        Color(0xFFFF3D00).copy(alpha = 0.18f * emberAlpha),
+                        Color.Transparent,
+                    ),
+                    center = Offset(w / 2f, baseY),
+                    radius = w * 0.72f,
                 ),
-                radius = w * 0.55f,
-                center = Offset(w / 2f, h * 0.72f),
+                radius = w * 0.72f,
+                center = Offset(w / 2f, baseY),
+            )
+
+            drawFlames(
+                flames = flames,
+                drawFront = false,
+                baseY = baseY,
+                wind = wind,
+                time = flameTime,
+                intensity = emberAlpha,
+                minSize = min,
             )
 
             // Sparks rising.
             sparks.forEach { spark ->
                 val t = ((sparkTime + spark.phase) % 1f)
                 val life = (1f - t).coerceIn(0f, 1f)
-                val x = center.x + spark.x * w * 0.35f
-                val y = (h * 0.72f) - t * h * 0.45f
-                val alpha = life * emberAlpha * 0.75f
+                val x = center.x + spark.x * w * 0.42f
+                val y = baseY - t * h * 0.55f
+                val alpha = life * emberAlpha * 0.85f
                 if (alpha > 0.02f) {
+                    val color = if (spark.phase > 0.55f) BurnOrange else Color(0xFFFFD54F)
                     drawCircle(
-                        color = BurnOrange.copy(alpha = alpha),
-                        radius = spark.size * 2.2f,
+                        color = color.copy(alpha = alpha),
+                        radius = spark.size * 3.0f,
                         center = Offset(x, y),
                         style = Fill,
                     )
@@ -362,22 +417,18 @@ private fun BurningVisual(
                     scaleY = mailScale
                 },
         )
-
-        val flameScale = 0.95f + 0.12f * wobble
-        val flameLiftPx = with(density) { 10.dp.toPx() } * wobble
-        Icon(
-            imageVector = Icons.Default.LocalFireDepartment,
-            contentDescription = null,
-            tint = BurnOrange.copy(alpha = emberAlpha),
-            modifier = Modifier
-                .size(140.dp)
-                .graphicsLayer {
-                    alpha = emberAlpha
-                    translationY = flameLiftPx
-                    scaleX = flameScale
-                    scaleY = flameScale
-                },
-        )
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val wind = sin((flameTime + 0.1f) * 2f * PI).toFloat()
+            drawFlames(
+                flames = flames,
+                drawFront = true,
+                baseY = size.height * 0.86f,
+                wind = wind,
+                time = flameTime,
+                intensity = emberAlpha,
+                minSize = size.minDimension,
+            )
+        }
     }
 }
 
@@ -507,6 +558,162 @@ private data class Spark(
     val phase: Float,
     val size: Float,
 )
+
+private data class Flame(
+    val x: Float,
+    val phase: Float,
+    val width: Float,
+    val height: Float,
+    val speed: Float,
+    val isFront: Boolean,
+)
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFlames(
+    flames: List<Flame>,
+    drawFront: Boolean,
+    baseY: Float,
+    wind: Float,
+    time: Float,
+    intensity: Float,
+    minSize: Float,
+) {
+    if (intensity <= 0.02f) return
+
+    val maxFlameHeight = minSize * 0.98f
+    val baseWidth = minSize * 0.28f
+    val baseHeight = minSize * 0.86f
+
+    val emberRed = Color(0xFF4E0700)
+    val emberOrange = Color(0xFFFF3D00)
+    val coreYellow = Color(0xFFFFD54F)
+    val coreWhite = Color(0xFFFFF8E1)
+
+    flames
+        .asSequence()
+        .filter { it.isFront == drawFront }
+        .forEach { flame ->
+            val local = ((time + flame.phase) % 1f) * 2f * PI.toFloat() * flame.speed
+            val sway = sin(local).toFloat()
+            val churn = sin(local * 1.7f + flame.phase * 6f).toFloat()
+
+            val width = baseWidth * flame.width * (0.85f + 0.15f * (1f + churn) / 2f)
+            val height = (baseHeight * flame.height * (0.82f + 0.18f * (1f + sway) / 2f))
+                .coerceAtMost(maxFlameHeight)
+
+            val x = center.x + flame.x * size.width * 0.48f + wind * size.width * 0.05f
+
+            val rotation = (wind * 10f) + (sway * 8f) + (if (drawFront) churn * 6f else churn * 4f)
+            val alpha = intensity * (if (drawFront) 0.70f else 0.42f)
+
+            rotate(rotation, pivot = Offset(x, baseY)) {
+                val outerPath = flamePath(x, baseY, width, height, tipOffset = churn * width * 0.18f)
+                val outerBrush = Brush.verticalGradient(
+                    colors = listOf(
+                        emberOrange.copy(alpha = alpha),
+                        BurnOrange.copy(alpha = alpha),
+                        Color.Transparent,
+                    ),
+                    startY = baseY - height,
+                    endY = baseY + width * 0.1f,
+                )
+                drawPath(outerPath, brush = outerBrush)
+
+                val innerAlpha = alpha * 0.90f
+                val innerPath = flamePath(
+                    x = x + churn * width * 0.06f,
+                    baseY = baseY,
+                    width = width * 0.58f,
+                    height = height * 0.65f,
+                    tipOffset = churn * width * 0.08f,
+                )
+                val innerBrush = Brush.verticalGradient(
+                    colors = listOf(
+                        coreYellow.copy(alpha = innerAlpha),
+                        BurnOrange.copy(alpha = innerAlpha),
+                        Color.Transparent,
+                    ),
+                    startY = baseY - height * 0.70f,
+                    endY = baseY,
+                )
+                drawPath(innerPath, brush = innerBrush)
+
+                val coreAlpha = innerAlpha * if (drawFront) 0.75f else 0.55f
+                if (coreAlpha > 0.05f) {
+                    val corePath = flamePath(
+                        x = x + churn * width * 0.03f,
+                        baseY = baseY,
+                        width = width * 0.34f,
+                        height = height * 0.44f,
+                        tipOffset = churn * width * 0.05f,
+                    )
+                    val coreBrush = Brush.verticalGradient(
+                        colors = listOf(
+                            coreWhite.copy(alpha = coreAlpha),
+                            coreYellow.copy(alpha = coreAlpha),
+                            Color.Transparent,
+                        ),
+                        startY = baseY - height * 0.50f,
+                        endY = baseY,
+                    )
+                    drawPath(corePath, brush = coreBrush)
+                }
+
+                if (!drawFront) {
+                    val emberPath = flamePath(
+                        x = x - churn * width * 0.05f,
+                        baseY = baseY,
+                        width = width * 0.70f,
+                        height = height * 0.55f,
+                        tipOffset = -churn * width * 0.10f,
+                    )
+                    val emberBrush = Brush.verticalGradient(
+                        colors = listOf(
+                            emberRed.copy(alpha = alpha * 0.55f),
+                            emberOrange.copy(alpha = alpha * 0.35f),
+                            Color.Transparent,
+                        ),
+                        startY = baseY - height * 0.55f,
+                        endY = baseY,
+                    )
+                    drawPath(emberPath, brush = emberBrush)
+                }
+            }
+        }
+}
+
+private fun flamePath(
+    x: Float,
+    baseY: Float,
+    width: Float,
+    height: Float,
+    tipOffset: Float,
+): Path {
+    val halfW = width / 2f
+    val topX = x + tipOffset
+    val topY = (baseY - height).coerceAtLeast(0f)
+
+    return Path().apply {
+        moveTo(x - halfW, baseY)
+        cubicTo(
+            x - halfW,
+            baseY - height * 0.25f,
+            x - halfW * 0.35f,
+            baseY - height * 0.78f,
+            topX,
+            topY,
+        )
+        cubicTo(
+            x + halfW * 0.35f,
+            baseY - height * 0.78f,
+            x + halfW,
+            baseY - height * 0.25f,
+            x + halfW,
+            baseY,
+        )
+        quadraticBezierTo(x, baseY + width * 0.12f, x - halfW, baseY)
+        close()
+    }
+}
 
 @Composable
 private fun AshPile(modifier: Modifier = Modifier) {
